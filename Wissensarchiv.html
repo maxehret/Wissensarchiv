@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WissensArchiv &amp; Formelsammlung</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-sidebar: #0f172a;
+      --bg-sidebar-hover: #1e293b;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --text-light: #f8fafc;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: #eef2ff;
+      --accent: #0ea5e9;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --border: #e2e8f0;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      line-height: 1.55;
+    }
+
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 300px;
+      background-color: var(--bg-sidebar);
+      color: var(--text-light);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #6366f1, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-text span {
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .sidebar-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      font-weight: 700;
+      margin: 0 0 10px 8px;
+    }
+
+    .folder-tree {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+      max-height: calc(100vh - 280px);
+    }
+
+    .folder-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .folder-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+      text-align: left;
+      width: 100%;
+    }
+
+    .folder-row:hover {
+      background-color: var(--bg-sidebar-hover);
+      color: #ffffff;
+    }
+
+    .folder-row.active {
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    }
+
+    .folder-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .folder-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .folder-badge {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .folder-row.active .folder-badge {
+      background-color: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .btn-subfolder, .btn-remove-folder {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      transition: color 0.15s, background-color 0.15s;
+    }
+
+    .btn-subfolder:hover {
+      color: #38bdf8;
+      background-color: rgba(56, 189, 248, 0.15);
+    }
+
+    .btn-remove-folder:hover {
+      color: #fca5a5;
+      background-color: rgba(239, 68, 68, 0.15);
+    }
+
+    .subfolder-list {
+      list-style: none;
+      padding-left: 20px;
+      margin: 4px 0 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-left: 1px solid #334155;
+    }
+
+    .new-folder-box {
+      background-color: #1e293b;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid #334155;
+    }
+
+    .new-folder-box label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .new-folder-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .new-folder-row input {
+      flex: 1;
+      min-width: 0;
+      background-color: #0f172a;
+      border: 1px solid #475569;
+      color: #ffffff;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+    }
+
+    .new-folder-row input::placeholder {
+      color: #64748b;
+    }
+
+    .new-folder-row input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .new-folder-row button {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .new-folder-row button:hover {
+      opacity: 0.9;
+    }
+
+    /* Main Area */
+    .main-content {
+      flex: 1;
+      padding: 28px 34px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      padding: 22px 24px;
+      margin-bottom: 28px;
+    }
+
+    .card-header h2 {
+      margin: 0 0 18px 0;
+      font-size: 1.15rem;
+      color: var(--text-main);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      background-color: #f8fafc;
+      color: var(--text-main);
+      transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    textarea.form-control {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .upload-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      background-color: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+    }
+
+    .upload-label-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .upload-label-btn:hover {
+      background-color: #e0e7ff;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .upload-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .image-preview-box {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      width: fit-content;
+    }
+
+    .image-preview-box.visible {
+      display: flex;
+    }
+
+    .image-preview-box img {
+      max-height: 64px;
+      max-width: 180px;
+      border-radius: 4px;
+      object-fit: contain;
+      background: #f8fafc;
+    }
+
+    .btn-clear-img {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border: none;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .form-actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 11px 22px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+      transition: transform 0.1s, box-shadow 0.15s;
+    }
+
+    .btn-submit:hover {
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+    }
+
+    /* Toolbar */
+    .list-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .view-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .view-heading h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .count-pill {
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      max-width: 380px;
+      min-width: 240px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      background-color: #ffffff;
+      font-size: 0.92rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    /* Cards Grid */
+    .terms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .term-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-top: 4px solid var(--primary);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .term-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .term-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .subject-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .btn-delete-term {
+      background-color: transparent;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-delete-term:hover {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .term-title {
+      margin: 0 0 8px 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .term-definition {
+      margin: 0;
+      font-size: 0.93rem;
+      color: #334155;
+      white-space: pre-wrap;
+    }
+
+    .formula-box {
+      margin-top: 14px;
+      padding: 10px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      text-align: center;
+    }
+
+    .formula-caption {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .formula-box img {
+      max-width: 100%;
+      max-height: 150px;
+      object-fit: contain;
+      border-radius: 4px;
+      cursor: zoom-in;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background-color: var(--bg-surface);
+      border: 1.5px dashed #cbd5e1;
+      border-radius: var(--radius-lg);
+      padding: 42px 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state strong {
+      display: block;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.82);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 88vh;
+      background-color: #ffffff;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    @media (max-width: 820px) {
+      .app-container {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        padding: 18px;
+      }
+
+      .folder-tree {
+        max-height: none;
+      }
+
+      .main-content {
+        padding: 20px 16px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">&#931;</div>
+          <div class="brand-text">
+            <h1>WissensArchiv</h1>
+            <span>Fachbegriffe &amp; Formeln</span>
+          </div>
+        </div>
+
+        <div class="sidebar-label">Fächer &amp; Ordner</div>
+        <ul class="folder-tree" id="folderTree">
+          <!-- Dynamischer Baum -->
+        </ul>
+      </div>
+
+      <div class="new-folder-box">
+        <label for="newFolderName">Neues Hauptfach anlegen</label>
+        <form id="newFolderForm" class="new-folder-row">
+          <input type="text" id="newFolderName" placeholder="z. B. Chemie" required>
+          <button type="submit" title="Fach anlegen">+</button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <section class="card">
+        <div class="card-header">
+          <h2>&#10024; Neuen Fachbegriff erfassen</h2>
+        </div>
+
+        <form id="termForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="folderSelect">Zuordnung (Fach / Unterordner)</label>
+              <select id="folderSelect" class="form-control" required>
+                <!-- Dynamische Optionen -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="termInput">Fachbegriff</label>
+              <input type="text" id="termInput" class="form-control" placeholder="z. B. Algorithmus" required>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="definitionInput">Erklärung / Definition</label>
+              <textarea id="definitionInput" class="form-control" placeholder="Beschreibung oder Definition des Begriffs..." required></textarea>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Formel oder Grafik (optional)</label>
+              <div class="upload-wrapper">
+                <label for="formulaImageInput" class="upload-label-btn">
+                  &#128247; Bild auswählen
+                </label>
+                <input type="file" id="formulaImageInput" accept="image/*">
+                <span class="upload-hint">PNG, JPG, SVG oder WebP</span>
+              </div>
+
+              <div class="image-preview-box" id="imagePreviewBox">
+                <img id="imagePreview" src="" alt="Vorschau">
+                <button type="button" class="btn-clear-img" id="clearImageBtn">Bild entfernen</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-submit" id="saveTermBtn">Eintrag speichern</button>
+          </div>
+        </form>
+      </section>
+
+      <section>
+        <div class="list-toolbar">
+          <div class="view-heading">
+            <h2 id="currentFolderTitle">Alle Fächer</h2>
+            <span class="count-pill" id="entriesCountPill">0 Begriffe</span>
+          </div>
+
+          <div class="search-wrapper">
+            <span class="search-icon">&#128269;</span>
+            <input type="text" id="searchInput" class="search-input" placeholder="Nach Begriff, Fach oder Erklärung filtern...">
+          </div>
+        </div>
+
+        <div class="terms-grid" id="termsGrid">
+          <!-- Karten -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="lightbox" id="imageLightbox">
+    <img id="lightboxImg" src="" alt="Vergrößert">
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_FOLDERS = 'wissensarchiv_folders_v2';
+      const STORAGE_TERMS = 'wissensarchiv_terms_v2';
+      const ALL_KEY = '__ALL__';
+
+      const INITIAL_FOLDERS = [
+        { id: 'deutsch', name: 'Deutsch', parentId: null },
+        { id: 'englisch', name: 'Englisch', parentId: null },
+        { id: 'mathe', name: 'Mathe', parentId: null },
+        { id: 'physik', name: 'Physik', parentId: null },
+        { id: 'ggk', name: 'GGK', parentId: null },
+        { id: 'sport', name: 'Sport', parentId: null },
+        { id: 'wirtschaft', name: 'Wirtschaft', parentId: null },
+        { id: 'evangelisch', name: 'Evangelisch', parentId: null },
+        {
+          id: 'informatik',
+          name: 'Informatik',
+          parentId: null,
+          children: [
+            { id: 'inf_sub_informatik', name: 'Informatik', parentId: 'informatik' },
+            { id: 'inf_software', name: 'IT Software', parentId: 'informatik' },
+            { id: 'inf_hardware', name: 'IT Hardware', parentId: 'informatik' }
+          ]
+        }
+      ];
+
+      // State
+      let folders = loadData(STORAGE_FOLDERS, INITIAL_FOLDERS);
+      let terms = loadData(STORAGE_TERMS, []);
+      let activeFolder = ALL_KEY;
+      let pendingImageBase64 = null;
+
+      const folderTree = document.getElementById('folderTree');
+      const newFolderForm = document.getElementById('newFolderForm');
+      const newFolderName = document.getElementById('newFolderName');
+      const folderSelect = document.getElementById('folderSelect');
+      const termForm = document.getElementById('termForm');
+      const termInput = document.getElementById('termInput');
+      const definitionInput = document.getElementById('definitionInput');
+      const formulaImageInput = document.getElementById('formulaImageInput');
+      const imagePreviewBox = document.getElementById('imagePreviewBox');
+      const imagePreview = document.getElementById('imagePreview');
+      const clearImageBtn = document.getElementById('clearImageBtn');
+      const saveTermBtn = document.getElementById('saveTermBtn');
+      const currentFolderTitle = document.getElementById('currentFolderTitle');
+      const entriesCountPill = document.getElementById('entriesCountPill');
+      const searchInput = document.getElementById('searchInput');
+      const termsGrid = document.getElementById('termsGrid');
+      const imageLightbox = document.getElementById('imageLightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+
+      function loadData(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return JSON.parse(JSON.stringify(fallback));
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : JSON.parse(JSON.stringify(fallback));
+        } catch (e) {
+          console.error(e);
+          return JSON.parse(JSON.stringify(fallback));
+        }
+      }
+
+      function saveData(key, data) {
+        try {
+          localStorage.setItem(key, JSON.stringify(data));
+        } catch (e) {
+          alert('Speicherlimit im Browser erreicht!');
+        }
+      }
+
+      function getAllFolderIds(list, acc = []) {
+        list.forEach(f => {
+          acc.push(f.name);
+          if (f.children && f.children.length > 0) {
+            getAllFolderIds(f.children, acc);
+          }
+        });
+        return acc;
+      }
+
+      function findFolderObject(list, idOrName) {
+        for (let f of list) {
+          if (f.id === idOrName || f.name === idOrName) return f;
+          if (f.children) {
+            let found = findFolderObject(f.children, idOrName);
+            if (found) return found;
+          }
+        }
+        return null;
+      }
+
+      function countTermsForFolder(folderName) {
+        return terms.filter(t => t.subject === folderName).length;
+      }
+
+      function renderSidebar() {
+        folderTree.innerHTML = '';
+
+        // "Alle Fächer"
+        const allLi = document.createElement('li');
+        allLi.className = 'folder-item';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'folder-row' + (activeFolder === ALL_KEY ? ' active' : '');
+        allBtn.innerHTML = `
+          <span class="folder-left">📁 Alle Fächer</span>
+          <span class="folder-badge">${terms.length}</span>
+        `;
+        allBtn.addEventListener('click', () => {
+          activeFolder = ALL_KEY;
+          renderAll();
+        });
+        allLi.appendChild(allBtn);
+        folderTree.appendChild(allLi);
+
+        // Rekursive Render-Funktion
+        function renderFolderList(items, container) {
+          items.forEach(folder => {
+            const li = document.createElement('li');
+            li.className = 'folder-item';
+
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'folder-row' + (activeFolder === folder.name ? ' active' : '');
+
+            const count = countTermsForFolder(folder.name);
+
+            const left = document.createElement('span');
+            left.className = 'folder-left';
+            left.textContent = `📂 ${folder.name}`;
+
+            const actions = document.createElement('span');
+            actions.className = 'folder-actions';
+
+            const badge = document.createElement('span');
+            badge.className = 'folder-badge';
+            badge.textContent = count;
+            actions.appendChild(badge);
+
+            const addSubBtn = document.createElement('button');
+            addSubBtn.type = 'button';
+            addSubBtn.className = 'btn-subfolder';
+            addSubBtn.textContent = '+';
+            addSubBtn.title = 'Unterordner hinzufügen';
+            addSubBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const subName = prompt(`Unterordner für "${folder.name}" eingeben:`);
+              if (subName && subName.trim()) {
+                addSubfolder(folder.id, subName.trim());
+              }
+            });
+            actions.appendChild(addSubBtn);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-remove-folder';
+            delBtn.textContent = '✕';
+            delBtn.title = 'Ordner löschen';
+            delBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              deleteFolder(folder.id);
+            });
+            actions.appendChild(delBtn);
+
+            row.appendChild(left);
+            row.appendChild(actions);
+
+            row.addEventListener('click', () => {
+              activeFolder = folder.name;
+              folderSelect.value = folder.name;
+              renderAll();
+            });
+
+            li.appendChild(row);
+
+            if (folder.children && folder.children.length > 0) {
+              const subUl = document.createElement('ul');
+              subUl.className = 'subfolder-list';
+              renderFolderList(folder.children, subUl);
+              li.appendChild(subUl);
+            }
+
+            container.appendChild(li);
+          });
+        }
+
+        renderFolderList(folders, folderTree);
+      }
+
+      function renderSelectOptions() {
+        folderSelect.innerHTML = '';
+
+        function addOptions(items, depth = 0) {
+          items.forEach(folder => {
+            const opt = document.createElement('option');
+            opt.value = folder.name;
+            opt.textContent = '—'.repeat(depth) + ' ' + folder.name;
+            folderSelect.appendChild(opt);
+
+            if (folder.children && folder.children.length > 0) {
+              addOptions(folder.children, depth + 1);
+            }
+          });
+        }
+
+        if (folders.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'Bitte zuerst Fach anlegen';
+          folderSelect.appendChild(opt);
+          saveTermBtn.disabled = true;
+          return;
+        }
+
+        saveTermBtn.disabled = false;
+        addOptions(folders);
+
+        if (activeFolder !== ALL_KEY) {
+          folderSelect.value = activeFolder;
+        }
+      }
+
+      function renderTerms() {
+        const query = searchInput.value.trim().toLowerCase();
+        currentFolderTitle.textContent = activeFolder === ALL_KEY ? 'Alle Fächer' : activeFolder;
+
+        const filtered = terms.filter(t => {
+          const matchesFolder = activeFolder === ALL_KEY || t.subject === activeFolder;
+          if (!matchesFolder) return false;
+          if (!query) return true;
+          return t.term.toLowerCase().includes(query) ||
+                 t.subject.toLowerCase().includes(query) ||
+                 t.definition.toLowerCase().includes(query);
+        });
+
+        // Primär nach Fach, sekundär alphabetisch nach Begriff
+        filtered.sort((a, b) => {
+          const s = a.subject.localeCompare(b.subject, 'de');
+          if (s !== 0) return s;
+          return a.term.localeCompare(b.term, 'de');
+        });
+
+        entriesCountPill.textContent = `${filtered.length} ${filtered.length === 1 ? 'Begriff' : 'Begriffe'}`;
+        termsGrid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.innerHTML = `<strong>Keine Einträge gefunden</strong>Füge oben neue Fachbegriffe hinzu.`;
+          termsGrid.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(item => {
+          const card = document.createElement('article');
+          card.className = 'term-card';
+
+          const top = document.createElement('div');
+          const cardTop = document.createElement('div');
+          cardTop.className = 'term-card-top';
+
+          const badge = document.createElement('span');
+          badge.className = 'subject-badge';
+          badge.textContent = item.subject;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-delete-term';
+          delBtn.textContent = 'Löschen';
+          delBtn.addEventListener('click', () => deleteTerm(item.id));
+
+          cardTop.appendChild(badge);
+          cardTop.appendChild(delBtn);
+
+          const title = document.createElement('h3');
+          title.className = 'term-title';
+          title.textContent = item.term;
+
+          const def = document.createElement('p');
+          def.className = 'term-definition';
+          def.textContent = item.definition;
+
+          top.appendChild(cardTop);
+          top.appendChild(title);
+          top.appendChild(def);
+          card.appendChild(top);
+
+          if (item.image) {
+            const fBox = document.createElement('div');
+            fBox.className = 'formula-box';
+            const cap = document.createElement('span');
+            cap.className = 'formula-caption';
+            cap.textContent = 'Grafik / Formel';
+
+            const img = document.createElement('img');
+            img.src = item.image;
+            img.alt = 'Formel';
+            img.addEventListener('click', () => {
+              lightboxImg.src = item.image;
+              imageLightbox.classList.add('open');
+            });
+
+            fBox.appendChild(cap);
+            fBox.appendChild(img);
+            card.appendChild(fBox);
+          }
+
+          termsGrid.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderSelectOptions();
+        renderTerms();
+      }
+
+      function addMainFolder(name) {
+        const trimmed = name.trim();
+        if (!trimmed) return;
+        const newObj = {
+          id: 'folder_' + Date.now(),
+          name: trimmed,
+          parentId: null,
+          children: []
+        };
+        folders.push(newObj);
+        saveData(STORAGE_FOLDERS, folders);
+        activeFolder = trimmed;
+        renderAll();
+      }
+
+      function addSubfolder(parentId, subName) {
+        const parent = findFolderObject(folders, parentId);
+        if (!parent) return;
+        if (!parent.children) parent.children = [];
+        parent.children.push({
+          id: 'sub_' + Date.now(),
+          name: subName,
+          parentId: parentId,
+          children: []
+        });
+        saveData(STORAGE_FOLDERS, folders);
+        activeFolder = subName;
+        renderAll();
+      }
+
+      function deleteFolderNode(list, id) {
+        const index = list.findIndex(f => f.id === id);
+        if (index !== -1) {
+          const removed = list.splice(index, 1)[0];
+          // Delete terms associated
+          terms = terms.filter(t => t.subject !== removed.name);
+          return true;
+        }
+        for (let f of list) {
+          if (f.children && deleteFolderNode(f.children, id)) return true;
+        }
+        return false;
+      }
+
+      function deleteFolder(id) {
+        if (!confirm('Möchtest du diesen Ordner und alle enthaltenen Begriffe wirklich löschen?')) return;
+        deleteFolderNode(folders, id);
+        saveData(STORAGE_FOLDERS, folders);
+        saveData(STORAGE_TERMS, terms);
+        activeFolder = ALL_KEY;
+        renderAll();
+      }
+
+      function deleteTerm(id) {
+        terms = terms.filter(t => t.id !== id);
+        saveData(STORAGE_TERMS, terms);
+        renderAll();
+      }
+
+      // Image processing
+      function processImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+              const MAX_W = 800;
+              const MAX_H = 600;
+              let w = img.width, h = img.height;
+              if (w > MAX_W || h > MAX_H) {
+                const ratio = Math.min(MAX_W / w, MAX_H / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.85));
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      formulaImageInput.addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          pendingImageBase64 = await processImageFile(file);
+          imagePreview.src = pendingImageBase64;
+          imagePreviewBox.classList.add('visible');
+        } catch (err) {
+          alert('Fehler beim Laden des Bildes.');
+        }
+      });
+
+      clearImageBtn.addEventListener('click', () => {
+        pendingImageBase64 = null;
+        formulaImageInput.value = '';
+        imagePreview.src = '';
+        imagePreviewBox.classList.remove('visible');
+      });
+
+      newFolderForm.addEventListener('submit', e => {
+        e.preventDefault();
+        addMainFolder(newFolderName.value);
+        newFolderName.value = '';
+      });
+
+      termForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const subject = folderSelect.value;
+        const term = termInput.value.trim();
+        const definition = definitionInput.value.trim();
+        if (!subject || !term || !definition) return;
+
+        terms.push({
+          id: 'term_' + Date.now() + Math.random().toString(36).substr(2, 5),
+          subject,
+          term,
+          definition,
+          image: pendingImageBase64
+        });
+
+        saveData(STORAGE_TERMS, terms);
+        termInput.value = '';
+        definitionInput.value = '';
+        pendingImageBase64 = null;
+        imagePreview.src = '';
+        imagePreviewBox.classList.remove('visible');
+        formulaImageInput.value = '';
+        renderAll();
+        termInput.focus();
+      });
+
+      searchInput.addEventListener('input', renderTerms);
+
+      imageLightbox.addEventListener('click', () => {
+        imageLightbox.classList.remove('open');
+        lightboxImg.src = '';
+      });
+
+      // Init
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
